@@ -83,13 +83,39 @@ rules = [
         ]
 
 ##SECTION - this asking if someone at 8.8.8 can connect to port 443 
-print(is_allowed(rules, 443, "8.8.8.8"))
-print(is_allowed(rules, 22, "8.8.8.8"))
-print(is_allowed(rules, 22, "203.0.113.5"))
-print(is_allowed(rules, 3306, "203.0.113.5"))
+# print(is_allowed(rules, 443, "8.8.8.8"))
+# print(is_allowed(rules, 22, "8.8.8.8"))
+# print(is_allowed(rules, 22, "203.0.113.5"))
+# print(is_allowed(rules, 3306, "203.0.113.5"))
 
 # output: 
 # True
 # False
 # True
 # False
+
+
+
+import heapq
+
+def longestConsecutive(nums):
+    
+             # heap
+        min_heap = []
+        max_heap = []
+
+        # min_heap[0] should be the lowest value
+        for num in nums: 
+            heapq.heappush(min_heap, num)
+
+        # max_heap[0] should be the highest value value
+        for num in nums:
+            heapq.heappush(max_heap, -num)
+        
+        lowest_value = min_heap[0]
+        highest_value = -max_heap[0]
+
+        return lowest_value
+
+print(longestConsecutive([2,20,4,10,3,4,5]))
+
