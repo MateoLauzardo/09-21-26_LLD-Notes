@@ -1,80 +1,46 @@
 
 
 
-
-
-class BankAccount():
-    def __init__(self, owner:str):
-        self.owner = owner
-        self.balance = 0 
+def describe_status(code:int):
+    
+    if code == 200: 
+        print("200 OK: The request worked!")
         
-    def deposit(self, amount):
-        if amount <= 0: 
-            return False 
-        else:
-            self.balance += amount 
-            return True 
-
-    
-    def withdraw(self, amount):
-        new_number = self.balance - amount 
+    elif code == 404:
+        print("404 Not Found: The server couldn't find what you asked for!") 
         
-        if new_number < 0: 
-            return False 
-        else:
-            self.balance -= amount  
+    elif code == 500:
+            print("500 Internal Server Error: Something broke on the server!") 
+            
+    else:
+        print("Unknown status code!") 
     
-    def get_balance(self):
-        return self.balance 
-    
-    
-acct = BankAccount("Ana")
-# print(acct.deposit(100))
-# print(acct.withdraw(30))
-# print(acct.withdraw(500))
-# print(acct.get_balance())
+
+# describe_status(200)
+# describe_status(404)
+# describe_status(500)
+# describe_status(123)
 
 
-from abc import ABC, abstractclassmethod
-import math
-
-
-class Shape(ABC):
-    
-    @abstractclassmethod
-    def area(self):
-        pass
+def find_protocol(protocols:dict, task:str):
     
     
-class Rectangle(Shape):
-    def __init__(self, width, height):
-        self.width = width
-        self.height = height 
-
-    def area(self):
-        return self.width * self.height
+    # ['web pages', 'domain names', 'sending email', 'file transfer']
+    # ['HTTP', 'DNS', 'SMTP', 'FTP']
+    for key, value in protocols.items():
         
-    
-    
 
-class Circle(Shape):
-    def __init__(self, radius):
-        self.radius = radius 
-        
-    def area(self):
-        return 3.14 * (math.pow(self.radius, 2)) 
+        if key == task:
+            return f"Use {value} for {key}"
+
+    return "No protocol found for that task!"
 
 
+protocols = {"web pages": "HTTP", "domain names": "DNS", "sending email": "SMTP", "file transfer": "FTP"}
+print(find_protocol(protocols, "domain names"))
+print(find_protocol(protocols, "video games"))
+print(find_protocol(protocols, "web pages"))
 
-def total_area(Shapes:list):
-    
-    total = 0 
-    
-    for shape in Shapes:
-        total += shape.area()
-        
-    return total
-
-
-shapes = [Rectangle(2, 3), Circle(1)]
-print(total_area(shapes))
+# Use DNS for domain names
+# No protocol found for that task!
+# Use HTTP for web pages
