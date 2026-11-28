@@ -108,8 +108,8 @@ def get_all_post():
 
 client = app.test_client()
 response = client.get("/posts")
-print(response.status_code)
-print(response.get_json())
+# print(response.status_code)
+# print(response.get_json())
 
 # 200
 # [{'id': 1, 'title': 'My first post', 'userId': 1}, {'id': 2, 'title': 'Learning HTTP', 'userId': 2}]
@@ -120,3 +120,67 @@ print(response.get_json())
 
 
 ## NOTE Question 4.) 
+
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+
+
+posts = {
+    1: {"userId": 1, "id": 1, "title": "My first post"},
+    2: {"userId": 2, "id": 2, "title": "Learning HTTP"}
+}
+
+# response
+@app.route("/posts", methods=["POST"])
+def create_post():
+    
+    # when you are working with POST, the data the user 
+    # sends arrives in request body. You pull it out with 
+    # flask request object. Request and response 
+    # json={"userId": 1, "title": "APIs are fun"})
+    data = request.get_json()
+    
+    if not data:
+        return jsonify({"Error": "No data"}), 400
+    
+    # checks if titels are in the response (if so we can add it to db)
+    if "userId" in data and "title" in data:
+    
+        
+        for post in posts.values():
+            # duplicate checking    
+            if post["userId"] == data["userId"] and post['title'] == data['title']:
+                return jsonify({"Error": "This post already exist"}), 409
+            
+        
+        # add value into DB            
+        new_index = max(posts) + 1
+        data["id"] = new_index
+        posts[new_index] = data
+                    
+        return jsonify(data), 201    
+        
+    
+    else:
+        return jsonify({'error': 'Title is required'}), 400
+    
+            
+            
+
+
+client = app.test_client()
+
+# request 
+response = client.post("/posts", json={"userId": 1, "title": "APIs are fun"})
+print(response.status_code)
+print(response.get_json())
+
+response = client.post("/posts", json={"userId": 1})
+print(response.status_code)
+print(response.get_json())
+
+# 201
+# {'id': 3, 'title': 'APIs are fun', 'userId': 1}
+# 400
+# {'error': 'Title is required'}
