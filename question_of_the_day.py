@@ -173,14 +173,162 @@ client = app.test_client()
 
 # request 
 response = client.post("/posts", json={"userId": 1, "title": "APIs are fun"})
-print(response.status_code)
-print(response.get_json())
+# print(response.status_code)
+# print(response.get_json())
 
 response = client.post("/posts", json={"userId": 1})
-print(response.status_code)
-print(response.get_json())
+# print(response.status_code)
+# print(response.get_json())
 
 # 201
 # {'id': 3, 'title': 'APIs are fun', 'userId': 1}
 # 400
 # {'error': 'Title is required'}
+
+
+# -------------------------------------------
+
+
+##NOTE: Question 5.) 
+
+# for this question client is getting, and quering the DB w parameters value 
+
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+
+
+posts = {
+    1: {"userId": 1, "id": 1, "title": "My first post"},
+    2: {"userId": 2, "id": 2, "title": "Learning HTTP"},
+    3: {"userId": 1, "id": 3, "title": "APIs are fun"}
+}
+
+
+@app.route("/posts", methods=["GET"])
+def get_posts():
+    
+    # this gets everything after ? / returns None if its missing 
+    # so this just gets the number / whatsever the variable is = to
+    data = request.args.get("userId")
+    
+    # if there is no data send 
+    if data is None:
+        return jsonify({"ERORR": "no data"}), 400
+
+    
+    # if data is found 
+    answer = [] 
+    
+    for post in posts.values():
+        
+        if post["userId"] == int(data):
+            answer.append(post)
+            
+                    
+    return jsonify(answer), 200
+        
+
+
+
+client = app.test_client()
+
+response = client.get("/posts?userId=1")
+# print(response.status_code)
+# print(response.get_json())
+
+response = client.get("/posts?userId=9")
+# print(response.status_code)
+# print(response.get_json())
+
+
+
+# -------------------------------------------
+
+
+## NOTE Question 6.) 
+
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+
+
+# database / pool
+posts = {
+    1: {"userId": 1, "id": 1, "title": "My first post"},
+    2: {"userId": 2, "id": 2, "title": "Learning HTTP"}
+}
+
+#!SECTION we are given the post ID so the KEY value in posts 
+@app.route("/posts/<int:post_id>", methods=["DELETE"])
+def delete_post(post_id):
+    
+    # If the post exists, remove it from posts and respond with
+    # {"message": "Post <post_id> deleted"}
+    
+        
+    if post_id in posts: 
+             
+        posts.pop(post_id)
+        return jsonify({"message": f"Post {post_id} deleted"})
+        
+    else:
+        return jsonify({"error": "Post not found"}), 404
+    
+
+        
+
+@app.route("/posts/<int:post_id>", methods=['GET'])
+def get_post(post_id):
+    
+    # simulating a DB search and return 
+    if post_id in posts:
+        return jsonify(post[post_id])
+    
+    else:
+        return jsonify({'error': 'Post not found'}), 404
+ 
+
+
+
+client = app.test_client()
+
+response = client.delete("/posts/2")
+print(response.status_code)
+print(response.get_json())
+
+response = client.delete("/posts/2")
+print(response.status_code)
+print(response.get_json())
+
+response = client.get("/posts/2")
+print(response.status_code)
+print(response.get_json())
+
+
+# output 
+# 200
+# {'message': 'Post 2 deleted'}
+# 404
+# {'error': 'Post not found'}
+# 404
+# {'error': 'Post not found'}
+
+
+#! OR YOU COULD COMBINE LIKE THIS 
+
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+
+@app.route("/posts/<int:post_id>", methods=["GET", "DELETE"])
+def post_detail(post_id):
+    if post_id not in posts:
+        return jsonify({"error": "Post not found"}), 404
+
+    if request.method == "GET":
+        return jsonify(posts[post_id])
+
+    if request.method == "DELETE":
+        posts.pop(post_id)
+        return jsonify({"message": f"Post {post_id} deleted"})
