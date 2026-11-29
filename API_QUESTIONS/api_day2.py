@@ -55,16 +55,16 @@ def update_post(post_id):
 client = app.test_client()
 
 response = client.put("/posts/1", json={"title": "My updated post"})
-print(response.status_code)
-print(response.get_json())
+# print(response.status_code)
+# print(response.get_json())
 
 response = client.put("/posts/9", json={"title": "Hello"})
-print(response.status_code)
-print(response.get_json())
+# print(response.status_code)
+# print(response.get_json())
 
 response = client.put("/posts/2", json={})
-print(response.status_code)
-print(response.get_json())
+# print(response.status_code)
+# print(response.get_json())
 
 
 # output 
@@ -74,3 +74,78 @@ print(response.get_json())
 # {'error': 'Post not found'}
 # 400
 # {'error': 'Title is required'}
+
+
+
+# ----------------------------------------------------------------
+
+from flask import Flask, jsonify, request 
+
+app = Flask(__name__)
+
+
+# our pool for users 
+users = {
+    1: {"id": 1, "username": "spongebob"},
+    2: {"id": 2, "username": "patrick"}
+}
+
+# our pool for posts
+posts = {
+    1: {"userId": 1, "id": 1, "title": "Krabby Patty secrets"},
+    2: {"userId": 2, "id": 2, "title": "Living under a rock"},
+    3: {"userId": 1, "id": 3, "title": "Jellyfishing tips"}
+}
+
+
+
+# route -> "for user 1, get their posts."
+# * if user_id is not in users, respond with {"error": "User not found"}, 404
+# * Otherwise, respond with a list of only that user's posts.
+# * Every user, may not have a post. If no post return {"error": "User has no post"}
+@app.route("/users/<int:user_id>/posts", methods = ['GET'])
+def get_user_posts(user_id):
+    
+    # checking keys NOT values 
+    if user_id not in users:
+        return jsonify({"error": "User not found"}), 404 
+    
+    else:
+        answer = [] 
+        
+        # post_value equals whole hashmap 
+        for post_key, post_value in posts.items(): 
+            if post_value['userId'] == user_id:
+                answer.append(post_value)
+            
+        # if user has no post 
+        if not answer:
+            return jsonify({"error": "User has no post"}), 404
+
+            
+        # list of all post 
+        return jsonify(answer),200
+            
+
+
+
+
+
+client = app.test_client()
+
+# output 1
+response = client.get("/users/1/posts")
+print(response.status_code)
+print(response.get_json()) # get the output of routes method
+
+# output 2
+response = client.get("/users/5/posts")
+print(response.status_code)
+print(response.get_json())
+
+
+## NOTE: example output: 
+# 200
+# [{'id': 1, 'title': 'Krabby Patty secrets', 'userId': 1}, {'id': 3, 'title': 'Jellyfishing tips', 'userId': 1}]
+# 404
+# {'error': 'User not found'}
