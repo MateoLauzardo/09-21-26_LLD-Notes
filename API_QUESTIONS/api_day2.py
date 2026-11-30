@@ -79,6 +79,9 @@ response = client.put("/posts/2", json={})
 
 # ----------------------------------------------------------------
 
+
+## NOTE question 2.) 
+
 from flask import Flask, jsonify, request 
 
 app = Flask(__name__)
@@ -135,13 +138,13 @@ client = app.test_client()
 
 # output 1
 response = client.get("/users/1/posts")
-print(response.status_code)
-print(response.get_json()) # get the output of routes method
+# print(response.status_code)
+# print(response.get_json()) # get the output of routes method
 
-# output 2
-response = client.get("/users/5/posts")
-print(response.status_code)
-print(response.get_json())
+# # output 2
+# response = client.get("/users/5/posts")
+# print(response.status_code)
+# print(response.get_json())
 
 
 ## NOTE: example output: 
@@ -149,3 +152,84 @@ print(response.get_json())
 # [{'id': 1, 'title': 'Krabby Patty secrets', 'userId': 1}, {'id': 3, 'title': 'Jellyfishing tips', 'userId': 1}]
 # 404
 # {'error': 'User not found'}
+
+
+# ----------------------------------------------------------------
+
+
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+
+# pool Database 
+users = {
+    1: {"id": 1, "username": "spongebob"},
+    2: {"id": 2, "username": "patrick"}
+}
+
+@app.route("/users", methods = ['POST'])
+def create_user():
+    
+    # {"username": "squidward"}
+    data = request.get_json()
+    
+    
+    # if no data was given
+    if not data: 
+        return jsonify({"error": "username required"}), 400
+    
+    # grab username from data 
+    else:
+        username_data = data['username']
+    
+
+    
+    # if user already in DB 
+    for user in users.values():
+        
+        if username_data == user["username"]: 
+            return jsonify({'error': 'Username already taken'}), 409
+    
+    # add user to db 
+    else:
+        
+        count = max(users, default=0) + 1
+        
+        #! the same data from {"username": "squidward"}
+        data['id'] = count 
+        
+        # adds to DB 
+        users[count] = data
+        
+        return jsonify(data), 201
+
+    
+    
+client = app.test_client()
+
+response = client.post("/users", json={"username": "squidward"})
+print(response.status_code)
+print(response.get_json())
+
+response = client.post("/users", json={"username": "spongebob"})
+print(response.status_code)
+print(response.get_json())
+
+response = client.post("/users", json={})
+print(response.status_code)
+print(response.get_json())
+
+response = client.post("/users", json={"username": "patrick"})
+print(response.status_code, response.get_json())
+
+response = client.post("/users", json={"username": "squidward"})
+print(response.status_code, response.get_json())
+print(users)
+
+# output
+# 201
+# {'id': 2, 'username': 'squidward'}
+# 409
+# {'error': 'Username already taken'}
+# 400
+# {'error': 'Username is required'}
