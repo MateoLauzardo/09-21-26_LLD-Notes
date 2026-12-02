@@ -69,6 +69,8 @@ def get_user_posts(user_id):
 
 
 
+
+
 # this would output: {"error": "User not found"} CUZ we have not manually added any values in DB
 if __name__ == "__main__":
     app.run(debug=True)
