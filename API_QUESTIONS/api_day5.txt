@@ -1,0 +1,47 @@
+
+
+
+
+##SECTION order:
+
+Open psql
+CREATE DATABASE study;
+\c study
+Create users, then posts, then likes
+\dt to verify
+
+
+##SECTION - open psql 
+
+& "C:\Program Files\PostgreSQL\19\bin\psql.exe" -U postgres
+
+
+##SECTION - Create DB 
+
+CREATE DATABASE study;
+
+
+##SECTION - connect to DB
+
+\c study
+
+
+##SECTION - create Tables 
+
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE posts (
+    id SERIAL PRIMARY KEY,
+    user_id INT REFERENCES users(id),
+    content TEXT NOT NULL
+);
+
+CREATE TABLE likes (\dt
+    user_id INT REFERENCES users(id),
+    post_id INT REFERENCES posts(id),
+    PRIMARY KEY (user_id, post_id)
+);
+
