@@ -21,6 +21,7 @@ db_pool = pool.SimpleConnectionPool(1, 5, "dbname=study user=postgres password=x
 def run(sql, params=()):
     # Borrow one phone line from the pool
     conn = db_pool.getconn()
+    
     try:
         # A cursor is the pen that writes commands down the line
         cur = conn.cursor(cursor_factory=RealDictCursor)
@@ -30,11 +31,16 @@ def run(sql, params=()):
 
         # Collect the answers into a list of dicts: [{"id": 1, "username": "mateo"}]
         # If nothing came back, give an empty list []
-        rows = cur.fetchall() if cur.description else []
+        if cur.description:
+            rows = cur.fetchall() 
+        else:
+            rows = []
 
         # Save any changes (needed for INSERT, UPDATE, DELETE)
         conn.commit()
+        
         return rows
+    
     finally:
         # Always hand the phone line back to the pool, even if something broke
         db_pool.putconn(conn)
