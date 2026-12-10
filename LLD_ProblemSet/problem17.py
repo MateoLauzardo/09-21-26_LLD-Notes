@@ -10,11 +10,12 @@ from abc import ABC, abstractmethod
 class Device(ABC):
     
     def __init__(self, name):
+        #* private variable, can only control with @property
         self.__toggle = False 
         self.name = name 
     
     
-    #* property allows you to just put ".property" no () after
+    #* property allows you to just put ".property" no () after AND most of all control private data 
     @property
     def is_on(self):
         if self.__toggle == True:
