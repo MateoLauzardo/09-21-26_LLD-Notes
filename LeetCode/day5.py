@@ -68,5 +68,45 @@ def has_nearby_duplicate(nums, k):
 
     return False
     
-print(has_nearby_duplicate([1, 2, 3, 1], 3))
-print(has_nearby_duplicate([1, 2, 3, 1, 2, 3], 2))
+# print(has_nearby_duplicate([1, 2, 3, 1], 3))
+# print(has_nearby_duplicate([1, 2, 3, 1, 2, 3], 2))
+
+
+
+##SECTION - Question 4: Maximum Vowels in a Window
+def max_vowels(s, k):
+    
+    vowels = "aeiou"
+    window = s[:k] # string 
+    max_vowel_amount = 0 
+    
+    count = 0
+    
+    for char in window: 
+        
+        if char in vowels:
+            count += 1
+            
+    max_vowel_amount = max(max_vowel_amount, count)
+    
+    # you arent even setting up a window just a counter 
+    for i in range(k, len(s)):
+        
+        # remove 
+        if s[i - k] in vowels:
+            count -= 1
+            
+           
+        # add 
+        if s[i] in vowels:
+            count += 1
+        
+                    
+        max_vowel_amount = max(max_vowel_amount, count)
+        
+        
+    return max_vowel_amount
+
+
+print(max_vowels("abciiidef", 3))
+print(max_vowels("leetcode", 3))
