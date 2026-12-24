@@ -314,3 +314,29 @@ print(kth_largest([1], 1))
 
 
 # ---------------------------------------------
+
+
+##SECTION - Question 11: Build a Trie
+class Trie():
+    def __init__(self):
+        self.children = {}
+        self.is_end = False 
+        
+    def insert(self, word):
+        pass 
+    
+    # if word is same return true 
+    def search(self, word):
+        pass 
+    
+    def starts_with(self, prefix):
+        pass 
+    
+    
+t = Trie()
+t.insert("apple")
+print(t.search("apple"))
+print(t.search("app"))
+print(t.starts_with("app"))
+t.insert("app")
+print(t.search("app"))
